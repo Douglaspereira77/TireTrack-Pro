@@ -1,118 +1,121 @@
 # TireTrack Pro Setup Guide
 
-## Quick Start
-
-### 1. Install Dependencies
+## Quick Start (Development)
 
 ```bash
+# Install dependencies
 npm install
-```
 
-### 2. Set Up Supabase
-
-1. Go to [supabase.com](https://supabase.com) and create a new project
-2. Copy your project URL and anon key from Settings > API
-3. Create a `.env.local` file in the root directory:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-```
-
-### 3. Set Up Database
-
-1. Open your Supabase project dashboard
-2. Go to SQL Editor
-3. Copy and paste the contents of `database/schema.sql`
-4. Run the SQL script
-
-This will create:
-- `profiles` table (users with roles)
-- `products` table (tire inventory)
-- `orders` table (transactions)
-- Row Level Security policies
-- Auto-profile creation trigger
-
-### 4. Configure Authentication
-
-In Supabase Dashboard:
-1. Go to Authentication > Providers
-2. Enable Phone provider
-3. Configure your SMS provider (Twilio, etc.) or use Supabase's test mode
-
-### 5. Run Development Server
-
-```bash
+# Run development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000)
 
-## Testing the Application
+**That's it!** The app runs in DEV_MODE with demo data - no backend required.
 
-### Create Test Users
+### DEV_MODE Features
 
-1. **Customer**: Register via `/auth/login` with a phone number
-2. **Promoter**: In Supabase SQL Editor, update a user's role:
-   ```sql
-   UPDATE profiles SET role = 'promoter' WHERE mobile_number = '+965XXXXXXXX';
-   ```
-3. **Admin**: In Supabase SQL Editor, update a user's role:
-   ```sql
-   UPDATE profiles SET role = 'admin' WHERE mobile_number = '+965XXXXXXXX';
-   ```
+- Pre-filled phone number on login
+- OTP code: `123456`
+- Demo products, orders, promoters
+- All dashboards fully functional
 
-### Test Flow
+## Production Setup
 
-1. Browse products at `/products`
-2. Add items to cart
-3. Go to checkout at `/checkout`
-4. Select service type (Showroom or Mobile Van)
-5. Complete order (payment gateway integration needed for production)
+For production deployment, follow these steps:
 
-### Dashboard Access
+### 1. Set Up Supabase
 
-- **Promoter Dashboard**: `/dashboard/promoter` - View commission and attributed sales
-- **Admin Dashboard**: `/dashboard/admin` - Manage all orders and fulfillment
-- **Customer Dashboard**: `/dashboard/customer` - View order history
+1. Create project at [supabase.com](https://supabase.com)
+2. Go to **SQL Editor** and run `database/schema.sql`
+3. Go to **Authentication** > **Providers** > Enable **Phone**
+4. Configure SMS provider (Twilio recommended)
+5. Copy **Project URL** and **anon key** from **Settings** > **API**
 
-## Production Deployment
+### 2. Create Environment File
 
-### Vercel Deployment
+Create `.env.local`:
 
-1. Push code to GitHub
-2. Import project in Vercel
-3. Add environment variables:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-4. Deploy
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
 
-### Payment Gateway Integration
+### 3. Disable DEV_MODE
 
-The checkout page currently simulates payment. For production:
+Set `DEV_MODE = false` in these files:
 
-1. Integrate with your payment gateway (K-Net, Stripe, etc.)
-2. Update `/app/checkout/page.tsx` to redirect to payment gateway
-3. Set up webhook to update order status after payment
+- `app/auth/login/page.tsx`
+- `app/auth/verify/page.tsx`
+- `app/dashboard/customer/page.tsx`
+- `app/dashboard/promoter/page.tsx`
+- `app/dashboard/admin/page.tsx`
 
-## Features
+### 4. Deploy to Vercel
 
-✅ Mobile-first responsive design
-✅ Phone number authentication (OTP)
-✅ Product catalog
-✅ Shopping cart
-✅ Service selection (Showroom/Mobile Van)
-✅ Promoter commission tracking
-✅ Admin order management
-✅ Row Level Security (RLS) for data protection
+```bash
+# Push to GitHub
+git add .
+git commit -m "Ready for production"
+git push
 
-## Next Steps
+# Then import in Vercel and add environment variables
+```
 
-- [ ] Add product images
-- [ ] Implement search and filters
-- [ ] Add payment gateway integration
-- [ ] Set up email notifications
-- [ ] Add order tracking
-- [ ] Implement inventory management
-- [ ] Add analytics dashboard
+Or use Vercel CLI:
 
+```bash
+npm i -g vercel
+vercel --prod
+```
+
+### 5. Add Initial Data
+
+In Supabase SQL Editor:
+
+```sql
+-- Add products
+INSERT INTO products (brand, model, size, price, stock) VALUES
+('Michelin', 'Pilot Sport 4S', '245/40R19', 150, 10),
+('Bridgestone', 'Potenza Sport', '225/45R18', 120, 15),
+('Continental', 'ContiSportContact 5', '235/40R19', 140, 8);
+
+-- Create admin user (after registering via app)
+UPDATE profiles SET role = 'admin' WHERE mobile_number = '+965XXXXXXXX';
+
+-- Create promoter user
+UPDATE profiles SET role = 'promoter' WHERE mobile_number = '+965XXXXXXXX';
+```
+
+## Implemented Features
+
+| Feature | Status |
+|---------|--------|
+| Home page with hero & CTAs | Done |
+| Product catalog with search/filter/sort | Done |
+| Shopping cart with quantities | Done |
+| Checkout with service selection | Done |
+| Customer dashboard | Done |
+| Promoter dashboard with referrals | Done |
+| Admin panel with order management | Done |
+| Phone authentication (DEV_MODE) | Done |
+| Supabase integration | Ready |
+
+## Next Steps (Optional)
+
+- [ ] Payment gateway integration (KNET)
+- [ ] Real product images
+- [ ] Email/SMS notifications
+- [ ] Order tracking
+- [ ] Analytics dashboard
+
+## Documentation
+
+See [docs/](./docs) folder for detailed guides:
+
+- [Features](./docs/FEATURES.md)
+- [Pages](./docs/PAGES.md)
+- [Data Structures](./docs/DATA.md)
+- [Deployment](./docs/DEPLOYMENT.md)
+- [Development](./docs/DEVELOPMENT.md)
